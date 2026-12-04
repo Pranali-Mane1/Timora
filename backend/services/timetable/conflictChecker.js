@@ -7,12 +7,10 @@ function checkConflicts(timetable) {
       const a = timetable[i];
       const b = timetable[j];
 
-      // Check same day
       if (a.day !== b.day) {
         continue;
       }
 
-      // Check overlapping periods
       const aEnd = a.startPeriod + a.duration;
       const bEnd = b.startPeriod + b.duration;
 
@@ -24,24 +22,23 @@ function checkConflicts(timetable) {
         continue;
       }
 
-      // Faculty conflict
+      const period = `${a.startPeriod + 1} - ${Math.min(aEnd, bEnd)}`;
+
       if (a.facultyId === b.facultyId) {
         conflicts.push(
-          `Faculty clash: ${a.facultyId}`
+          `Faculty clash: ${a.facultyId} on ${a.day}, periods ${period}`
         );
       }
 
-      // Division conflict
       if (a.divisionId === b.divisionId) {
         conflicts.push(
-          `Division clash: ${a.divisionId}`
+          `Division clash: ${a.divisionId} on ${a.day}, periods ${period}`
         );
       }
 
-      // Classroom conflict
       if (a.roomId === b.roomId) {
         conflicts.push(
-          `Room clash: ${a.roomId}`
+          `Room clash: ${a.roomId} on ${a.day}, periods ${period}`
         );
       }
     }

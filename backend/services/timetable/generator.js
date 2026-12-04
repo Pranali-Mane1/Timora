@@ -9,18 +9,20 @@ function generateTimetable(loadDistribution, config) {
   loadDistribution.forEach((item) => {
     for (let i = 0; i < item.theoryHours; i++) {
       sessions.push({
-        ...item,
-        type: "Theory",
-        duration: 1
-      });
+  ...item,
+  type: "Theory",
+  duration: 1,
+  roomType: item.theoryRoomType
+});
     }
 
     for (let i = 0; i < item.practicalSessions; i++) {
       sessions.push({
-        ...item,
-        type: "Practical",
-        duration: item.practicalDuration
-      });
+  ...item,
+  type: "Practical",
+  duration: item.practicalDuration,
+  roomType: item.practicalRoomType
+});
     }
   });
 

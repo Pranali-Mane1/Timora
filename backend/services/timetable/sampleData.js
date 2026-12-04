@@ -8,7 +8,8 @@ const loadDistribution = [
     theoryHours: 3,
     practicalSessions: 1,
     practicalDuration: 2,
-    roomType: "classroom"
+    theoryRoomType: "classroom",
+    practicalRoomType: "lab"
   },
   {
     facultyId: "F102",
@@ -18,7 +19,8 @@ const loadDistribution = [
     theoryHours: 2,
     practicalSessions: 1,
     practicalDuration: 2,
-    roomType: "lab"
+    theoryRoomType: "classroom",
+    practicalRoomType: "lab"
   },
   {
     facultyId: "F103",
@@ -28,9 +30,11 @@ const loadDistribution = [
     theoryHours: 3,
     practicalSessions: 0,
     practicalDuration: 2,
-    roomType: "classroom"
+    theoryRoomType: "classroom",
+    practicalRoomType: "lab"
   }
 ];
+
 
 const config = {
   days: [
