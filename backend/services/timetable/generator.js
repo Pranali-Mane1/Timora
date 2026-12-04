@@ -3,6 +3,7 @@ const { canPlace } = require("./constraints");
 const { checkConflicts } = require("./conflictChecker");
 const { validateLoadDistribution } = require("./loadValidator");
 const { validateConfig } = require("./configValidator");
+const { validateWorkload } = require("./workloadValidator");
 
 function generateTimetable(loadDistribution, config) {
   // Step 1: Validate faculty load
@@ -17,7 +18,19 @@ function generateTimetable(loadDistribution, config) {
     };
   }
 
-  // Step 2: Validate timetable configuration
+  // Step 2: Validate faculty weekly workload
+  const workloadValidation = validateWorkload(loadDistribution);
+
+  if (!workloadValidation.isValid) {
+    return {
+      success: false,
+      message: "Faculty workload limit exceeded.",
+      errors: workloadValidation.errors,
+      timetable: []
+    };
+  }
+
+  // Step 3: Validate timetable configuration
   const configValidation = validateConfig(config);
 
   if (!configValidation.isValid) {
@@ -29,7 +42,7 @@ function generateTimetable(loadDistribution, config) {
     };
   }
 
-  // Step 3: Create sessions
+  // Step 4: Create sessions
   const sessions = [];
 
   loadDistribution.forEach((item) => {
@@ -52,12 +65,12 @@ function generateTimetable(loadDistribution, config) {
     }
   });
 
-  // Step 4: Schedule longer sessions first
+  // Step 5: Schedule longer sessions first
   sessions.sort((a, b) => b.duration - a.duration);
 
   const timetable = [];
 
-  // Step 5: Generate timetable using backtracking
+  // Step 6: Generate timetable using backtracking
   function solve(index) {
     if (index === sessions.length) {
       return true;
@@ -123,7 +136,7 @@ function generateTimetable(loadDistribution, config) {
     };
   }
 
-  // Step 6: Final conflict validation
+  // Step 7: Final conflict validation
   const validation = checkConflicts(timetable);
 
   if (validation.hasConflicts) {
