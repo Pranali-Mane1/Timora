@@ -6,6 +6,7 @@ const { validateConfig } = require("./configValidator");
 const { validateWorkload } = require("./workloadValidator");
 
 function generateTimetable(loadDistribution, config) {
+
   // Step 1: Validate faculty load
   const loadValidation = validateLoadDistribution(loadDistribution);
 
@@ -18,19 +19,7 @@ function generateTimetable(loadDistribution, config) {
     };
   }
 
-  // Step 2: Validate faculty weekly workload
-  const workloadValidation = validateWorkload(loadDistribution);
-
-  if (!workloadValidation.isValid) {
-    return {
-      success: false,
-      message: "Faculty workload limit exceeded.",
-      errors: workloadValidation.errors,
-      timetable: []
-    };
-  }
-
-  // Step 3: Validate timetable configuration
+  // Step 2: Validate timetable configuration
   const configValidation = validateConfig(config);
 
   if (!configValidation.isValid) {
@@ -42,10 +31,24 @@ function generateTimetable(loadDistribution, config) {
     };
   }
 
-  // Step 4: Create sessions
+  // Step 3: Validate weekly faculty workload
+  const workloadValidation = validateWorkload(loadDistribution, 20);
+
+  if (!workloadValidation.isValid) {
+    return {
+      success: false,
+      message: "Faculty weekly workload limit exceeded.",
+      errors: workloadValidation.errors,
+      facultyHours: workloadValidation.facultyHours,
+      timetable: []
+    };
+  }
+
+  // Step 4: Create individual sessions
   const sessions = [];
 
   loadDistribution.forEach((item) => {
+
     for (let i = 0; i < item.theoryHours; i++) {
       sessions.push({
         ...item,
@@ -63,6 +66,7 @@ function generateTimetable(loadDistribution, config) {
         roomType: item.practicalRoomType
       });
     }
+
   });
 
   // Step 5: Schedule longer sessions first
@@ -72,6 +76,7 @@ function generateTimetable(loadDistribution, config) {
 
   // Step 6: Generate timetable using backtracking
   function solve(index) {
+
     if (index === sessions.length) {
       return true;
     }
@@ -79,16 +84,19 @@ function generateTimetable(loadDistribution, config) {
     const session = sessions[index];
 
     for (const day of config.days) {
+
       for (
         let period = 0;
         period <= config.periods.length - session.duration;
         period++
       ) {
+
         const availableRooms = config.rooms.filter(
           (room) => room.type === session.roomType
         );
 
         for (const room of availableRooms) {
+
           if (
             canPlace(
               session,
@@ -99,6 +107,7 @@ function generateTimetable(loadDistribution, config) {
               config
             )
           ) {
+
             timetable.push({
               facultyId: session.facultyId,
               subjectId: session.subjectId,
@@ -117,6 +126,7 @@ function generateTimetable(loadDistribution, config) {
               return true;
             }
 
+            // Backtracking
             timetable.pop();
           }
         }
@@ -126,6 +136,7 @@ function generateTimetable(loadDistribution, config) {
     return false;
   }
 
+  // Step 7: Generate final timetable
   const success = solve(0);
 
   if (!success) {
@@ -136,7 +147,7 @@ function generateTimetable(loadDistribution, config) {
     };
   }
 
-  // Step 7: Final conflict validation
+  // Step 8: Final conflict validation
   const validation = checkConflicts(timetable);
 
   if (validation.hasConflicts) {
@@ -151,8 +162,10 @@ function generateTimetable(loadDistribution, config) {
   return {
     success: true,
     message: "Timetable generated successfully!",
+    facultyHours: workloadValidation.facultyHours,
     timetable
   };
+
 }
 
 module.exports = { generateTimetable };

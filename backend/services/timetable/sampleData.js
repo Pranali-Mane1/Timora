@@ -1,5 +1,6 @@
 
 const loadDistribution = [
+  // TE-A Division
   {
     facultyId: "F101",
     facultyName: "Rahul Patil",
@@ -32,9 +33,43 @@ const loadDistribution = [
     practicalDuration: 2,
     theoryRoomType: "classroom",
     practicalRoomType: "lab"
+  },
+
+  // TE-B Division
+  {
+    facultyId: "F101",
+    facultyName: "Rahul Patil",
+    subjectId: "CN",
+    divisionId: "TE-B",
+    theoryHours: 2,
+    practicalSessions: 1,
+    practicalDuration: 2,
+    theoryRoomType: "classroom",
+    practicalRoomType: "lab"
+  },
+  {
+    facultyId: "F104",
+    facultyName: "Neha Kulkarni",
+    subjectId: "DBMS",
+    divisionId: "TE-B",
+    theoryHours: 3,
+    practicalSessions: 1,
+    practicalDuration: 2,
+    theoryRoomType: "classroom",
+    practicalRoomType: "lab"
+  },
+  {
+    facultyId: "F105",
+    facultyName: "Kunal Shah",
+    subjectId: "SE",
+    divisionId: "TE-B",
+    theoryHours: 2,
+    practicalSessions: 0,
+    practicalDuration: 2,
+    theoryRoomType: "classroom",
+    practicalRoomType: "lab"
   }
 ];
-
 
 const config = {
   days: [
@@ -66,4 +101,3 @@ module.exports = {
   loadDistribution,
   config
 };
-
