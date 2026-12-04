@@ -1,37 +1,63 @@
 
 const { canPlace } = require("./constraints");
 const { checkConflicts } = require("./conflictChecker");
+const { validateLoadDistribution } = require("./loadValidator");
+const { validateConfig } = require("./configValidator");
 
 function generateTimetable(loadDistribution, config) {
+  // Step 1: Validate faculty load
+  const loadValidation = validateLoadDistribution(loadDistribution);
+
+  if (!loadValidation.isValid) {
+    return {
+      success: false,
+      message: "Invalid faculty load distribution.",
+      errors: loadValidation.errors,
+      timetable: []
+    };
+  }
+
+  // Step 2: Validate timetable configuration
+  const configValidation = validateConfig(config);
+
+  if (!configValidation.isValid) {
+    return {
+      success: false,
+      message: "Invalid timetable configuration.",
+      errors: configValidation.errors,
+      timetable: []
+    };
+  }
+
+  // Step 3: Create sessions
   const sessions = [];
 
-  // Step 1: Convert faculty load into individual sessions
   loadDistribution.forEach((item) => {
     for (let i = 0; i < item.theoryHours; i++) {
       sessions.push({
-  ...item,
-  type: "Theory",
-  duration: 1,
-  roomType: item.theoryRoomType
-});
+        ...item,
+        type: "Theory",
+        duration: 1,
+        roomType: item.theoryRoomType
+      });
     }
 
     for (let i = 0; i < item.practicalSessions; i++) {
       sessions.push({
-  ...item,
-  type: "Practical",
-  duration: item.practicalDuration,
-  roomType: item.practicalRoomType
-});
+        ...item,
+        type: "Practical",
+        duration: item.practicalDuration,
+        roomType: item.practicalRoomType
+      });
     }
   });
 
-  // Step 2: Schedule longer sessions first
+  // Step 4: Schedule longer sessions first
   sessions.sort((a, b) => b.duration - a.duration);
 
   const timetable = [];
 
-  // Step 3: Backtracking algorithm
+  // Step 5: Generate timetable using backtracking
   function solve(index) {
     if (index === sessions.length) {
       return true;
@@ -78,7 +104,6 @@ function generateTimetable(loadDistribution, config) {
               return true;
             }
 
-            // Backtrack if allocation fails
             timetable.pop();
           }
         }
@@ -88,7 +113,6 @@ function generateTimetable(loadDistribution, config) {
     return false;
   }
 
-  // Step 4: Generate timetable
   const success = solve(0);
 
   if (!success) {
@@ -99,7 +123,7 @@ function generateTimetable(loadDistribution, config) {
     };
   }
 
-  // Step 5: Validate final timetable
+  // Step 6: Final conflict validation
   const validation = checkConflicts(timetable);
 
   if (validation.hasConflicts) {
